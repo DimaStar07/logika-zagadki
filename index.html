@@ -1,0 +1,73 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Логика и загадки</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:940px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.n{font-size:13px;color:#5b6b73}
+.tag{display:inline-block;font-size:12px;background:#E4E0D6;border-radius:6px;padding:2px 8px;margin-bottom:6px;color:#17262D}
+.q{font-size:16px;margin-bottom:8px;line-height:1.5}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.opts button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+.opts button:hover{border-color:#B8471C;color:#B8471C}
+input{font:inherit;padding:8px 10px;border:1px solid #E4E0D6;border-radius:10px;background:#fff}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.fb{font-size:14px;margin-top:8px;display:none;background:#f4f2ec;border-radius:8px;padding:8px 10px}.fb.show{display:block}
+.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
+.score{font-size:14px;color:#5b6b73;margin:6px 0 12px}.score b{color:#17262D}
+.bar{height:8px;background:#E4E0D6;border-radius:4px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:#2E7D5B;width:0%;transition:width .3s}</style></head>
+<body><header><h1>Логика и загадки</h1><div class="sub">20 задач на смекалку — с ответами и объяснениями.</div></header>
+<main>
+<div class="bar"><i id="pbar"></i></div>
+<div class="score">Верно: <b id="done">0</b> из 20</div>
+<div id="tasks"></div>
+</main>
+<script>
+var T=[
+ {tag:'смекалка',q:'Что тяжелее: килограмм ваты или килограмм железа?',opts:['одинаково','вата','железо'],ans:0,why:'Оба по килограмму — одинаково. Ловушка на «вата легче».'},
+ {tag:'смекалка',q:'У утки 2 ноги, у собаки 4. Сколько ног у 3 уток и 2 собак?',a:14,h:'3·2 + 2·4.',sol:'6 + 8 = 14 ног.'},
+ {tag:'логика',q:'Битва началась в полдень, закончилась в полдень. Сколько это часов?',opts:['24','12','2'],ans:0,why:'От полдня до полдня — 24 часа.'},
+ {tag:'смекалка',q:'На дереве сидели 10 птиц. Охотник застрелил одну. Сколько осталось?',opts:['0','9','1'],ans:0,why:'Остальные улетели — 0.'},
+ {tag:'матем.',q:'Сколько раз можно вычесть 5 из 25?',a:1,h:'Один раз — потом уже не 25.',sol:'Один раз (потом это уже не 25).'},
+ {tag:'логика',q:'У Маши было 5 яблок. Она съела одно, но её стало больше. Как?',opts:['купила ещё','съела другое','это невозможно'],ans:0,why:'Купила ещё — стало больше. Загадка-ловушка.'},
+ {tag:'смекалка',q:'Сколько месяцев в году имеют 28 дней?',opts:['все 12','один (февраль)','2'],ans:0,why:'В каждом месяце есть 28-й день.'},
+ {tag:'логика',q:'Двое отцов и двое сыновей поймали 3 рыбы. Каждому по одной. Как?',opts:['дед, отец, сын','обман','невозможно'],ans:0,why:'Дед-отец-сын: отец — и отец, и сын.'},
+ {tag:'матем.',q:'Число умножили на само себя, получили 16. число?',a:4,h:'√16.',sol:'4 (или −4, но введи 4).'},
+ {tag:'смекалка',q:'Что можно увидеть с закрытыми глазами?',opts:['сон','ничего','звёзды'],ans:0,why:'Сон — видишь закрытыми глазами.'},
+ {tag:'логика',q:'Сколько нулей в записи числа 100?',a:2,h:'Просто посчитай.',sol:'Два нуля.'},
+ {tag:'смекалка',q:'Без чего не бывает ночи?',opts:['дня','луны','звёзд'],ans:0,why:'Без дня не бывает ночи.'},
+ {tag:'матем.',q:'Улитка ползёт вверх по столбу 10 м. За день +3 м, за ночь −2 м. За сколько дней долетит?',a:8,h:'В день +1 м, последний день +3.',sol:'7 дней по +1 = 7 м, на 8-й день +3 = 10 м.'},
+ {tag:'логика',q:'Какой рукой размешивать чай, чтобы не намочить?',opts:['любой','правой','левой'],ans:0,why:'Любой — ложка не мокрая от размешивания. Загадка.'},
+ {tag:'смекалка',q:'Сколько раз в сутки стрелка часов совпадает с самой собой (на 12)?',opts:['22','24','12'],ans:0,why:'22 раза за 12 часов (не каждый час).'},
+ {tag:'матем.',q:'Сумма двух чисел 10, разность 2. меньшее?',a:4,h:'x+y=10, x−y=2.',sol:'x=6, y=4. Меньшее — 4.'},
+ {tag:'логика',q:'Что принадлежит тебе, но другие используют больше тебя?',opts:['твоё имя','твоя машина','твоя еда'],ans:0,why:'Твоё имя.'},
+ {tag:'смекалка',q:'Где можно найти таблицы, но нет деревьев?',opts:['в школе/учебнике','в лесу','в реке'],ans:0,why:'Таблицы умножения — в учебнике. Деревьев нет.'},
+ {tag:'матем.',q:'Сколько будет 1+2+3+...+10?',a:55,h:'Пара 1+10, 2+9... по 11, пять пар.',sol:'5 пар по 11 = 55.'},
+ {tag:'логика',q:'Чем больше из неё берёшь, тем больше она становится. Что это?',opts:['яма','куча','стол'],ans:0,why:'Яма: берёшь землю — яма глубже.'}
+];
+var done=0;
+var te=document.getElementById('tasks');
+T.forEach(function(t,i){var x=document.createElement('div');x.className='card';
+ var isChoice=Array.isArray(t.opts);
+ var html='<span class="tag">'+t.tag+'</span><div class="q"><b>'+(i+1)+'.</b> '+t.q+'</div>';
+ if(isChoice){html+='<div class="opts"></div>';}
+ else{html+='<div class="row"><input placeholder="ответ" size="10"><button>Проверить</button><button class="sol">Ответ</button></div>';}
+ html+='<div class="fb"></div>';
+ x.innerHTML=html;
+ var fb=x.querySelector('.fb');
+ if(isChoice){
+  var opts=x.querySelector('.opts');
+  t.opts.forEach(function(o,j){var b=document.createElement('button');b.textContent=o;b.onclick=function(){var ok=j===t.ans;if(ok)done++;
+   fb.innerHTML=(ok?'<span class="ok">Верно!</span> ':'<span class="bad">Неверно.</span> ')+t.why;fb.classList.add('show');
+   document.getElementById('done').textContent=done;document.getElementById('pbar').style.width=(done/20*100)+'%';};opts.appendChild(b);});
+ }else{
+  var inp=x.querySelector('input'),btns=x.querySelectorAll('button');
+  btns[0].onclick=function(){var v=inp.value.trim().toLowerCase();if(!v){fb.textContent='Введи ответ.';fb.classList.add('show');return;}
+   if(String(t.a)===v||v===String(t.a)){fb.innerHTML='<span class="ok">Верно!</span> '+t.sol;done++;document.getElementById('done').textContent=done;document.getElementById('pbar').style.width=(done/20*100)+'%';}
+   else{fb.innerHTML='<span class="bad">Неверно.</span> Правильный ответ: '+t.a+'. '+t.sol;}
+   fb.classList.add('show');};
+  btns[1].onclick=function(){fb.innerHTML='<b>Ответ.</b> '+t.sol;fb.classList.add('show');};
+ }
+ te.appendChild(x);});
+<\/script></body></html>
